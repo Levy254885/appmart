@@ -1,0 +1,16 @@
+name: release-expired-orders
+# Calls the cron endpoint every 15 minutes (Vercel's free Hobby plan only runs cron jobs daily).
+# Needs repository Secret CRON_SECRET (same value as in Vercel) and repository Variable SITE_URL (https://your-domain).
+on:
+  schedule: [{ cron: "*/15 * * * *" }]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Release expired reservations
+        run: |
+          if [ -z "${{ vars.SITE_URL }}" ] || [ -z "${{ secrets.CRON_SECRET }}" ]; then echo "SITE_URL variable and CRON_SECRET secret are required"; exit 1; fi
+          code=$(curl -sS -m 90 -o out.txt -w "%{http_code}" -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ vars.SITE_URL }}/api/cron/release-expired")
+          cat out.txt; echo
+          test "$code" = "200"
