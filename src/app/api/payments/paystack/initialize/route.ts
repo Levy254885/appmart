@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { maybeSweepExpired } from "@/services/checkout/expire";
 import { errorResponse } from "@/lib/auth/admin-api";
 import { getSession, unauthorized } from "@/lib/auth/server";
 import { rejectCrossOrigin } from "@/lib/security/csrf";
@@ -10,6 +12,7 @@ import { createOrder } from "@/services/checkout/create-order";
 export const maxDuration = 30; // Vercel: payment calls may wait on Paystack
 
 export async function POST(req: Request) {
+  after(maybeSweepExpired); // frees expired reservations after responding
   const blocked = rejectCrossOrigin(req);
   if (blocked) return blocked;
   const s = await getSession();
