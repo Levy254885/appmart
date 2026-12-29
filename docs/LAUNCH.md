@@ -30,7 +30,11 @@ Set Production and Preview values separately. Never put the Paystack live key in
 ## 3. Vercel
 1. Import the GitHub repository in Vercel. Framework: Next.js (detected). Node 20 or newer.
 2. Add every variable from the table above under Project Settings, Environment Variables, for **Production** and (with test keys) **Preview**. `NEXT_PUBLIC_APP_URL` should be your final domain for Production; Preview falls back to the deployment's own URL.
-3. The cron in `vercel.json` runs `/api/cron/release-expired` every 15 minutes and Vercel sends `CRON_SECRET` automatically as a Bearer token. **Cron jobs more frequent than once a day need a Vercel Pro plan** (Hobby allows daily only); also, Vercel's Hobby plan is for non-commercial use.
+3. **Releasing unpaid orders (works on the free Hobby plan).** Customers who start checkout but never pay hold stock for 60 minutes. Three mechanisms free it, so you do not need Vercel Pro:
+   - Busy requests (cart pricing, delivery quotes, checkout) trigger a throttled sweep after they respond, so reservations are freed whenever the store has visitors.
+   - `vercel.json` runs the cron endpoint **daily** (the most Hobby allows) as a backstop.
+   - Optional but recommended: `.github/workflows/release-expired.yml` calls the same endpoint every 15 minutes for free. Add the repository **Secret** `CRON_SECRET` (same value as in Vercel) and the repository **Variable** `SITE_URL` (e.g. `https://shop.example.com`). GitHub pauses scheduled workflows after 60 days without repository activity, and runs can be a few minutes late.
+   On Vercel **Pro** you can change the schedule in `vercel.json` to `*/15 * * * *` and drop the GitHub workflow. (Hobby is also for non-commercial use only; a real store should be on Pro.)
 4. Add your domain and set `NEXT_PUBLIC_APP_URL` to it.
 5. Paystack dashboard: webhook URL = `https://YOUR-DOMAIN/api/payments/paystack/webhook`.
 6. Every pull request gets a Preview deployment automatically; main deploys to Production.
