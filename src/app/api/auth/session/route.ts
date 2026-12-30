@@ -5,6 +5,7 @@ import { rejectCrossOrigin } from "@/lib/security/csrf";
 import { clientIp, rateLimit } from "@/lib/security/rate-limit";
 import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "@/lib/auth/constants";
 import { notifyWelcome, safeNotify } from "@/services/notifications";
+import { shouldBootstrapAdmin } from "@/lib/auth/bootstrap";
 import { ensureUserProfile } from "@/services/users";
 
 const body = z.object({ idToken: z.string().min(20).max(4096) });
@@ -25,6 +26,12 @@ export async function POST(req: Request) {
     // Only exchange a freshly issued token (signed in within the last 5 minutes).
     if (Date.now() / 1000 - decoded.auth_time > 5 * 60) {
       return Response.json({ error: "Please sign in again" }, { status: 401 });
+    }
+    // First-admin bootstrap: a verified email listed in BOOTSTRAP_ADMIN_EMAILS gets the admin role.
+    // No cookie is issued on this pass; the browser fetches a fresh token that carries the role and asks again.
+    if (shouldBootstrapAdmin(decoded, process.env.BOOTSTRAP_ADMIN_EMAILS)) {
+      await auth.setCustomUserClaims(decoded.uid, { role: "admin" });
+      return Response.json({ ok: true, refresh: true });
     }
     const created = await ensureUserProfile(decoded);
     if (created && decoded.email) await safeNotify(() => notifyWelcome(decoded.uid, decoded.name || decoded.email!.split("@")[0]!, decoded.email!));
