@@ -24,7 +24,7 @@ Set Production and Preview values separately. Never put the Paystack live key in
 ## 2. Firebase
 1. Authentication: enable Email/Password and Google; add your production and preview domains to Authorized domains.
 2. `firebase deploy --only firestore:rules,firestore:indexes` (indexes take a few minutes to build).
-3. Create your admin: register on the site, then `npm run set-role -- you@example.com admin` and sign in again.
+3. Create your admin. No terminal: in Vercel add `BOOTSTRAP_ADMIN_EMAILS=you@gmail.com`, redeploy, then sign in at `/account/login` with **Continue with Google** using that exact address and open `/admin/dashboard`; afterwards delete the variable. (Terminal alternative: register, then `npm run set-role -- you@example.com admin` and sign in again.) Only verified emails qualify, so registering with the address by email and password does not work.
 4. Turn on **multi-factor authentication** for admin accounts (Firebase Authentication settings) and enable **Firestore backups / point-in-time recovery**.
 
 ## 3. Vercel
