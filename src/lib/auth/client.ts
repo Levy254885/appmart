@@ -4,16 +4,19 @@ import { signOut } from "firebase/auth";
 import { getClientAuth } from "@/lib/firebase/client";
 
 export async function startSession(user: User): Promise<void> {
-  const idToken = await user.getIdToken(true);
-  const res = await fetch("/api/auth/session", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ idToken }),
-  });
-  if (!res.ok) {
-    const data = (await res.json().catch(() => ({}))) as { error?: string };
-    throw new Error(data.error ?? "Could not start your session");
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const idToken = await user.getIdToken(true);
+    const res = await fetch("/api/auth/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken }),
+    });
+    const data = (await res.json().catch(() => ({}))) as { error?: string; refresh?: boolean };
+    if (!res.ok) throw new Error(data.error ?? "Could not start your session");
+    if (data.refresh) continue; // the server just granted a role: get a token that carries it, then ask again
+    return;
   }
+  throw new Error("Could not start your session");
 }
 
 export async function endSession(): Promise<void> {
