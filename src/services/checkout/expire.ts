@@ -13,7 +13,10 @@ export interface ExpireResult { checked: number; released: number; paid: number;
 export async function releaseExpiredOrders(limit = 50): Promise<ExpireResult> {
   const snap = await adminDb().collection("orders").where("paymentStatus", "==", "pending").limit(500).get();
   const now = Timestamp.now().toMillis();
-  const due = snap.docs.filter((d) => (d.data().expiresAt as Timestamp | undefined)?.toMillis() < now).slice(0, limit);
+  const due = snap.docs.filter((d) => {
+    const expiresAt = d.data().expiresAt as Timestamp | undefined;
+    return expiresAt !== undefined && expiresAt.toMillis() < now;
+  }).slice(0, limit);
   const r: ExpireResult = { checked: due.length, released: 0, paid: 0, skipped: 0 };
   for (const d of due) {
     try {
