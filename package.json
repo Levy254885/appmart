@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "cross-env ESLINT_USE_FLAT_CONFIG=false next lint",
     "typecheck": "tsc --noEmit",
     "set-role": "tsx --env-file=.env.local scripts/set-role.ts",
     "test:rules": "npx --yes firebase-tools emulators:exec --only firestore \"tsx --test tests/firestore.rules.test.ts\"",

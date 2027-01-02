@@ -26,7 +26,7 @@ export function OrderActions({ order: o }: { order: OrderView }) {
 
       <form className="space-y-2 rounded-card bg-white p-4 text-sm" onSubmit={(e) => { e.preventDefault(); void go("Status updated.", crud.request(`/api/admin/orders/${o.id}`, "PATCH", { status, note: note || undefined })); }}>
         <h2 className="font-bold">Update status</h2>
-        {next.length === 0 ? <p className="text-muted">No manual status changes are available for a "{statusLabel(o.status)}" order.</p> : (<>
+        {next.length === 0 ? <p className="text-muted">No manual status changes are available for a &quot;{statusLabel(o.status)}&quot; order.</p> : (<>
           <select className={fieldClass} value={status} required onChange={(e) => setStatus(e.target.value)} aria-label="New status"><option value="">Move to…</option>{next.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}</select>
           <input className={fieldClass} value={note} maxLength={300} placeholder="Note (optional)" onChange={(e) => setNote(e.target.value)} aria-label="Note" />
           <Button type="submit" disabled={crud.busy || !status}>Update</Button>

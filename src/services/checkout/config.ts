@@ -1,5 +1,6 @@
 import "server-only";
 import { adminDb } from "@/lib/firebase/admin";
+import { cached } from "@/lib/utils/cache";
 import type { ShippingMethod } from "@/lib/shipping/select";
 
 export interface PaymentConfig { currencies: string[]; methods: { card: boolean; mobile_money: boolean } }
@@ -30,6 +31,8 @@ export async function listShippingCountries(): Promise<string[]> {
 }
 
 export async function listAllShippingMethods(): Promise<ShippingMethod[]> {
-  const snap = await adminDb().collection("shipping_methods").limit(500).get();
-  return snap.docs.map((d) => toMethod(d.id, d.data())).sort((a, b) => a.country.localeCompare(b.country) || a.fee - b.fee);
+  return cached(["shipping-methods"], 60, async () => {
+    const snap = await adminDb().collection("shipping_methods").limit(500).get();
+    return snap.docs.map((d) => toMethod(d.id, d.data())).sort((a, b) => a.country.localeCompare(b.country) || a.fee - b.fee);
+  });
 }

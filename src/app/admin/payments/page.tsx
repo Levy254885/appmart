@@ -20,7 +20,7 @@ export default async function Page() {
           </table>
         </div>
       )}
-      <p className="text-xs text-muted">Refunds are requested from each order. A "mismatch" means Paystack reported a different amount or currency than the order, so the order was not marked paid.</p>
+      <p className="text-xs text-muted">Refunds are requested from each order. A &quot;mismatch&quot; means Paystack reported a different amount or currency than the order, so the order was not marked paid.</p>
     </div>
   );
 }

@@ -181,7 +181,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     const snap = await published().where("slug", "==", slug).limit(1).get();
     const d = snap.docs[0];
     return d ? (await withPromotions([toProduct(d.id, d.data())]))[0]! : null;
-  });
+  }, { key: ["product", slug], seconds: 60 });
 }
 
 export async function getProductsByIds(ids: string[]): Promise<Product[]> {

@@ -36,10 +36,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProductPage({ params }: Props) {
   const product = await getProductBySlug((await params).slug);
   if (!product) notFound();
-  const [related, reviews, bundles, methods] = await Promise.all([getRelatedProducts(product), approvedReviews(product.id), listBundleDisplays(product.id), listAllShippingMethods().then((m) => m.filter((x) => x.active)).catch(() => [])]);
+  const [related, reviews, bundles, methods, cats] = await Promise.all([
+    getRelatedProducts(product),
+    approvedReviews(product.id),
+    listBundleDisplays(product.id),
+    listAllShippingMethods().then((m) => m.filter((x) => x.active)).catch(() => []),
+    getCategories(),
+  ]);
   const image = product.images[0]?.url ?? "/placeholder-product.svg";
 
-  const cats = await getCategories();
   const cat = cats.find((c) => c.id === product.categoryId);
   const base = siteConfig.url.replace(/\/$/, "");
   const ld = [

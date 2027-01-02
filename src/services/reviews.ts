@@ -5,6 +5,7 @@ import { toIso } from "@/lib/firebase/serialize";
 import { ApiError } from "@/lib/utils/errors";
 import { cloudImagePrefix } from "@/lib/cloudinary/server";
 import { getPublicSettings } from "@/services/settings";
+import { cached } from "@/lib/utils/cache";
 
 export interface ReviewView { images: Array<{ url: string; publicId: string }>; id: string; productId: string; userName: string; rating: number; title?: string; body: string; verifiedPurchase: boolean; status: string; createdAt?: string; productName?: string }
 
@@ -52,8 +53,10 @@ export async function reviewedIndexes(uid: string, orderId: string): Promise<Map
 
 export async function approvedReviews(productId: string): Promise<ReviewView[]> {
   try {
-    const snap = await adminDb().collection("reviews").where("productId", "==", productId).limit(200).get();
-    return snap.docs.filter((d) => d.data().status === "approved").map((d) => toView(d.id, d.data())).sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? "")).slice(0, 20);
+    return await cached(["approved-reviews", productId], 60, async () => {
+      const snap = await adminDb().collection("reviews").where("productId", "==", productId).limit(200).get();
+      return snap.docs.filter((d) => d.data().status === "approved").map((d) => toView(d.id, d.data())).sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? "")).slice(0, 20);
+    });
   } catch (err) {
     console.error("[reviews]", err instanceof Error ? err.message : err);
     return [];

@@ -30,7 +30,7 @@ export function ensureInit() {
   w.__analyticsInit = true;
   if (GA_ID) {
     w.dataLayer = w.dataLayer ?? [];
-    w.gtag = function () { w.dataLayer!.push(arguments); }; // gtag.js requires `arguments`, not an array
+    w.gtag = function (...args: unknown[]) { w.dataLayer!.push(args); };
     w.gtag("js", new Date());
     w.gtag("config", GA_ID);
   }

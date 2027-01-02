@@ -14,7 +14,7 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
   return (
     <div>
       <div
-        className="relative aspect-square cursor-zoom-in overflow-hidden rounded-card bg-surface"
+        className="relative aspect-square max-h-[65svh] cursor-default overflow-hidden rounded-card bg-surface md:cursor-zoom-in"
         onMouseMove={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
           setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
@@ -26,8 +26,8 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
           alt={current.alt || name}
           fill
           priority
-          sizes="(min-width:1024px) 480px, 100vw"
-          className="object-cover transition-transform duration-150 md:[transform:var(--z)]"
+          sizes="(min-width:1024px) 480px, (min-width:768px) 50vw, calc(100vw - 2rem)"
+          className="object-contain p-2 transition-transform duration-150 md:[transform:var(--z)]"
           style={zoom ? ({ "--z": "scale(2)", transformOrigin: `${zoom.x}% ${zoom.y}%` } as React.CSSProperties) : undefined}
         />
       </div>
