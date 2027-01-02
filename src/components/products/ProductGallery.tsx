@@ -12,9 +12,9 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
   const current = list[active] ?? list[0]!;
 
   return (
-    <div>
+    <div className="min-w-0">
       <div
-        className="relative aspect-square max-h-[65svh] cursor-default overflow-hidden rounded-card bg-surface md:cursor-zoom-in"
+        className="relative aspect-square w-full overflow-hidden rounded-card bg-surface md:cursor-zoom-in"
         onMouseMove={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
           setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
@@ -32,10 +32,10 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
         />
       </div>
       {list.length > 1 && (
-        <ul className="no-scrollbar mt-2 flex gap-2 overflow-x-auto">
+        <ul className="mt-2 flex flex-wrap gap-2">
           {list.map((img, i) => (
-            <li key={img.publicId || i} className="shrink-0">
-              <button type="button" onClick={() => setActive(i)} aria-label={`Show image ${i + 1}`} aria-current={i === active} className={cn("relative block h-16 w-16 overflow-hidden rounded-card border-2", i === active ? "border-brand" : "border-transparent")}>
+            <li key={img.publicId || i} className="w-[clamp(2.75rem,16vw,4rem)]">
+              <button type="button" onClick={() => setActive(i)} aria-label={`Show image ${i + 1}`} aria-current={i === active} className={cn("relative block aspect-square w-full overflow-hidden rounded-card border-2", i === active ? "border-brand" : "border-transparent")}>
                 <Image src={img.url} alt="" fill sizes="64px" className="object-cover" />
               </button>
             </li>

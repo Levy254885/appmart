@@ -56,14 +56,14 @@ export default async function ProductPage({ params }: Props) {
     <Container className="py-4">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(ld) }} />
       <TrackEvent event={{ type: "view_item", currency: product.currency, value: product.sellingPrice, item: { id: product.id, name: product.name, price: product.sellingPrice } }} />
-      <nav aria-label="Breadcrumb" className="mb-3 text-sm text-muted">
+      <nav aria-label="Breadcrumb" className="mb-3 min-w-0 break-words text-sm text-muted">
         <Link href="/" className="hover:text-brand">Home</Link>{cat && <> / <Link href={`/category/${cat.slug}`} className="hover:text-brand">{cat.name}</Link></>} / <span className="text-ink">{product.name}</span>
       </nav>
 
-      <div className="grid gap-6 rounded-card bg-white p-3 md:grid-cols-2 md:p-5">
+      <div className="grid min-w-0 gap-4 rounded-card bg-white p-3 sm:gap-6 md:grid-cols-2 md:p-5">
         <ProductGallery images={product.images} name={product.name} />
-        <div>
-          <h1 className="text-lg font-bold md:text-xl">{product.name}</h1>
+        <div className="min-w-0">
+          <h1 className="break-words text-lg font-bold md:text-xl">{product.name}</h1>
           {product.brand && <p className="mt-1 text-sm text-muted">Brand: {product.brand}</p>}
           {product.reviewCount > 0 && (
             <p className="mt-1 flex items-center gap-1 text-sm text-muted">

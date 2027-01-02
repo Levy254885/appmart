@@ -22,7 +22,7 @@ export function Footer({ business = {} }: { business?: PublicSettings["business"
   const name = business.name || siteConfig.name;
   const contact = [business.supportEmail, business.supportPhone, business.address].filter(Boolean);
   return (
-    <footer className="mb-14 mt-6 bg-surface lg:mb-0">
+    <footer className="mb-[calc(3.5rem+env(safe-area-inset-bottom))] mt-6 bg-surface lg:mb-0">
       <Container className="py-6">
         <ul className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
           {links.map((l) => (

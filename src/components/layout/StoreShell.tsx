@@ -14,7 +14,7 @@ export async function StoreShell({ children }: { children: React.ReactNode }) {
       <AnnouncementBar messages={settings.announcements} />
       <Header />
       <CategoryNav categories={categories} />
-      <main className="min-h-[60vh] bg-surface">{children}</main>
+      <main className="min-h-[60vh] min-w-0 bg-surface">{children}</main>
       <Footer business={settings.business} />
       <MobileBottomNav />
     </>

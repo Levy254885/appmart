@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/contexts/CartContext";
 import { track } from "@/lib/analytics";
 import { Minus, Plus } from "lucide-react";
@@ -12,7 +12,7 @@ import { WishlistButton } from "@/components/products/WishlistButton";
 import { cn } from "@/lib/utils/cn";
 
 export function PurchasePanel({ product }: { product: Product }) {
-  const variations = product.variations ?? [];
+  const variations = useMemo(() => product.variations ?? [], [product.variations]);
   const attributeNames = useMemo(() => Array.from(new Set(variations.flatMap((v) => Object.keys(v.attributes)))), [variations]);
   const [selected, setSelected] = useState<Record<string, string>>({});
   const [qty, setQty] = useState(1);
@@ -25,20 +25,24 @@ export function PurchasePanel({ product }: { product: Product }) {
   const stock = variation ? variation.stock : attributeNames.length ? null : product.stock;
   const off = discountPercent(price, product.compareAtPrice);
   const maxQty = stock ?? 1;
+  const effectiveQty = Math.min(qty, Math.max(1, maxQty));
   const canBuy = !needsChoice && stock !== null && stock > 0;
   const router = useRouter();
   const { add } = useCart();
   const [added, setAdded] = useState(false);
+  useEffect(() => {
+    setQty((current) => Math.min(current, Math.max(1, maxQty)));
+  }, [maxQty]);
   function addToCart(buyNow: boolean) {
-    add({ productId: product.id, variationId: variation?.id, qty });
-    track({ type: "add_to_cart", currency: product.currency, value: price * qty, item: { id: product.id, name: product.name, price, qty } });
+    add({ productId: product.id, variationId: variation?.id, qty: effectiveQty });
+    track({ type: "add_to_cart", currency: product.currency, value: price * effectiveQty, item: { id: product.id, name: product.name, price, qty: effectiveQty } });
     if (buyNow) router.push("/checkout");
     else setAdded(true);
   }
 
   return (
     <div>
-      <div className="flex items-baseline gap-3">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="text-2xl font-bold">{formatPrice(price, product.currency)}</span>
         {product.compareAtPrice && off && (
           <>
@@ -64,7 +68,7 @@ export function PurchasePanel({ product }: { product: Product }) {
                   type="button"
                   aria-pressed={selected[name] === o}
                   onClick={() => setSelected((s) => ({ ...s, [name]: o }))}
-                  className={cn("h-9 min-w-10 rounded-card border px-3 text-sm", selected[name] === o ? "border-brand bg-brand-light font-semibold text-brand" : "hover:border-ink")}
+                  className={cn("min-h-10 min-w-10 rounded-card border px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand", selected[name] === o ? "border-2 border-brand bg-brand-light font-semibold text-brand ring-1 ring-brand/20" : "hover:border-ink")}
                 >
                   {o}
                 </button>
@@ -74,19 +78,19 @@ export function PurchasePanel({ product }: { product: Product }) {
         );
       })}
 
-      <div className="mt-4 flex items-center gap-3">
+      <div className="mt-4 flex flex-wrap items-center gap-3">
         <span className="text-sm font-semibold">Quantity</span>
         <div className="flex items-center rounded-card border">
-          <button type="button" aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-2"><Minus className="h-4 w-4" /></button>
-          <span className="w-8 text-center text-sm" aria-live="polite">{qty}</span>
-          <button type="button" aria-label="Increase quantity" onClick={() => setQty((q) => Math.min(Math.max(1, maxQty), q + 1))} className="p-2"><Plus className="h-4 w-4" /></button>
+          <button type="button" aria-label="Decrease quantity" disabled={qty <= 1} onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-2 disabled:cursor-not-allowed disabled:opacity-40"><Minus className="h-4 w-4" /></button>
+          <span className="w-8 text-center text-sm" aria-live="polite">{effectiveQty}</span>
+          <button type="button" aria-label="Increase quantity" disabled={!canBuy || effectiveQty >= maxQty} onClick={() => setQty((q) => Math.min(Math.max(1, maxQty), q + 1))} className="p-2 disabled:cursor-not-allowed disabled:opacity-40"><Plus className="h-4 w-4" /></button>
         </div>
       </div>
 
-      <div className="mt-5 flex gap-2">
-        <Button disabled={!canBuy} onClick={() => addToCart(false)} className="flex-1">Add to cart</Button>
-        <Button variant="outline" disabled={!canBuy} onClick={() => addToCart(true)} className="flex-1">Buy now</Button>
-        <WishlistButton productId={product.id} className="h-10 w-10 shrink-0 rounded-card border" />
+      <div className="mt-5 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.75rem] gap-2">
+        <Button disabled={!canBuy} onClick={() => addToCart(false)} className="min-w-0 px-2 text-xs sm:text-sm">Add to cart</Button>
+        <Button variant="outline" disabled={!canBuy} onClick={() => addToCart(true)} className="min-w-0 px-2 text-xs sm:text-sm">Buy now</Button>
+        <WishlistButton productId={product.id} className="h-10 w-11 rounded-card border" />
       </div>
       {added && <p role="status" className="mt-2 text-sm text-success">Added to your cart. <Link href="/cart" className="font-semibold underline">View cart</Link></p>}
       {needsChoice && <p className="mt-2 text-xs text-muted">Choose {attributeNames.join(", ").toLowerCase()} to continue.</p>}
